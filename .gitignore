@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Project specific
+uploads/
+data/user_files/
+exports/*.csv
+exports/*.xlsx
+*.pkl
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keep directory structure
+!uploads/.gitkeep
+!data/user_files/.gitkeep
+!exports/.gitkeep

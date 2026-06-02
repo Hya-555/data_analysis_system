@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}机器学习 - 数据分析系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-cpu text-warning"></i> 机器学习分析</h3>
+    <a href="{{ url_for('main.preview') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> 返回预览
+    </a>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3" id="mlTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="kmeans-tab" data-bs-toggle="tab"
+                data-bs-target="#kmeans-panel" type="button" role="tab">
+            <i class="bi bi-diagram-3"></i> K-Means 聚类
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="lr-tab" data-bs-toggle="tab"
+                data-bs-target="#lr-panel" type="button" role="tab">
+            <i class="bi bi-graph-up-arrow"></i> 线性回归
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- K-Means Tab -->
+    <div class="tab-pane fade show active" id="kmeans-panel" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">选择特征列（至少2个数值列）</label>
+                        <select class="form-select" id="kmeansFeatureCols" multiple size="8">
+                            {% for col in numeric_cols %}
+                            <option value="{{ col.name }}">{{ col.name }} ({{ col.dtype }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">按住 Ctrl 多选</small>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">聚类数 K</label>
+                            <input type="range" class="form-range" id="kmeansK" min="2" max="10" value="3">
+                            <small>当前值: <span id="kmeansKValue">3</span></small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">最大K值（手肘法范围）</label>
+                            <input type="range" class="form-range" id="kmeansMaxK" min="3" max="15" value="10">
+                            <small>当前值: <span id="kmeansMaxKValue">10</span></small>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-warning mt-3" id="runKMeansBtn" onclick="runKMeans()">
+                    <i class="bi bi-play"></i> 运行分析
+                </button>
+                <div id="kmeansError" class="alert alert-danger mt-3 d-none"></div>
+                <div id="kmeansResult" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Linear Regression Tab -->
+    <div class="tab-pane fade" id="lr-panel" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">特征列（X）</label>
+                        <select class="form-select" id="lrFeatureCols" multiple size="6">
+                            {% for col in numeric_cols %}
+                            <option value="{{ col.name }}">{{ col.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">按住 Ctrl 多选</small>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">目标变量（Y）</label>
+                        <select class="form-select" id="lrTargetCol">
+                            <option value="">-- 请选择 --</option>
+                            {% for col in numeric_cols %}
+                            <option value="{{ col.name }}">{{ col.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">测试集比例</label>
+                        <input type="range" class="form-range" id="lrTestSize" min="0.1" max="0.4" step="0.05" value="0.2">
+                        <small>训练 <span id="lrTrainPct">80</span>% / 测试 <span id="lrTestPct">20</span>%</small>
+                    </div>
+                </div>
+                <button class="btn btn-warning mt-3" id="runLRBtn" onclick="runLinearRegression()">
+                    <i class="bi bi-play"></i> 运行分析
+                </button>
+                <div id="lrError" class="alert alert-danger mt-3 d-none"></div>
+                <div id="lrResult" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ml.js') }}"></script>
+{% endblock %}

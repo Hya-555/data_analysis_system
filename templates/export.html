@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}导出数据 - 数据分析系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-download text-primary"></i> 导出数据</h3>
+    <a href="{{ url_for('main.preview') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> 返回预览
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-gear"></i> 导出配置</h6>
+            </div>
+            <div class="card-body">
+                <!-- Format Selection -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">文件格式</label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="exportFormat"
+                               value="csv" id="fmtCsv" checked>
+                        <label class="form-check-label" for="fmtCsv">CSV (.csv)</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="exportFormat"
+                               value="excel" id="fmtExcel">
+                        <label class="form-check-label" for="fmtExcel">Excel (.xlsx)</label>
+                    </div>
+                </div>
+
+                <!-- Encoding (CSV only) -->
+                <div class="mb-3" id="encodingDiv">
+                    <label class="form-label small">编码格式</label>
+                    <select class="form-select form-select-sm" id="encodingSelect"
+                            style="max-width: 200px;">
+                        <option value="utf-8">UTF-8</option>
+                        <option value="gbk">GBK</option>
+                        <option value="gb2312">GB2312</option>
+                        <option value="latin-1">Latin-1</option>
+                    </select>
+                </div>
+
+                <!-- Include Index -->
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="includeIndex">
+                    <label class="form-check-label" for="includeIndex">
+                        包含行索引
+                    </label>
+                </div>
+
+                <!-- Column Selection -->
+                <label class="form-label fw-bold">选择列</label>
+                <div class="mb-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="selectAllCols" checked>
+                        <label class="form-check-label" for="selectAllCols">
+                            <strong>全选</strong>
+                        </label>
+                    </div>
+                </div>
+                <div class="row mb-3" id="columnsCheckboxes">
+                    {% for col in columns %}
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input col-check" type="checkbox"
+                                   value="{{ col }}" id="ec_{{ loop.index }}" checked>
+                            <label class="form-check-label small" for="ec_{{ loop.index }}"
+                                   title="{{ col }}">
+                                {{ col[:20] }}{% if col|length > 20 %}...{% endif %}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button class="btn btn-primary" id="generateExportBtn" onclick="generateExport()">
+                    <i class="bi bi-gear"></i> 生成下载文件
+                </button>
+
+                <div id="exportError" class="alert alert-danger mt-3 d-none"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary & Download -->
+    <div class="col-md-5">
+        <!-- Summary Card -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> 数据摘要</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><td>总行数</td><td><strong>{{ summary.rows }}</strong></td></tr>
+                    <tr><td>总列数</td><td><strong>{{ summary.shape[1] }}</strong></td></tr>
+                    <tr><td>缺失值</td><td><strong>{{ summary.total_nulls }}</strong></td></tr>
+                    <tr><td>内存</td><td><strong>{{ summary.memory_usage_mb }} MB</strong></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Download Card (hidden initially) -->
+        <div class="card shadow-sm border-success d-none" id="downloadCard">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0"><i class="bi bi-check-circle"></i> 文件已就绪</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>文件名:</strong> <span id="dlFileName"></span></p>
+                <p class="mb-1"><strong>格式:</strong> <span id="dlFormat"></span></p>
+                <p class="mb-3"><strong>大小:</strong> <span id="dlSize"></span></p>
+                <a href="#" class="btn btn-success w-100" id="dlLink" download>
+                    <i class="bi bi-download"></i> 下载文件
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/export.js') }}"></script>
+{% endblock %}

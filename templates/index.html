@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}首页 - 数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Hero Section -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">
+                <i class="bi bi-graph-up-arrow"></i> 交互式数据分析系统
+            </h1>
+            <p class="lead text-muted mt-3">
+                上传数据 → 清洗处理 → 可视化图表 → 机器学习分析 → 导出结果
+            </p>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-3">
+                    <i class="bi bi-cloud-upload text-primary"></i> 上传数据文件
+                </h4>
+                <p class="text-muted small">支持 CSV / Excel (.xlsx, .xls) 格式，最大 10MB</p>
+
+                <form action="{{ url_for('main.upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <!-- Drag & Drop Zone -->
+                    <div class="upload-zone border border-2 border-dashed rounded-3 p-5 text-center mb-3"
+                         id="dropZone">
+                        <i class="bi bi-file-earmark-arrow-up display-3 text-muted"></i>
+                        <p class="mt-2 mb-1">拖拽文件到此处或点击选择</p>
+                        <p class="text-muted small mb-0">
+                            <span class="badge bg-info me-1">.csv</span>
+                            <span class="badge bg-info me-1">.xlsx</span>
+                            <span class="badge bg-info">.xls</span>
+                        </p>
+                        <input type="file" name="file" id="fileInput"
+                               accept=".csv,.xlsx,.xls"
+                               class="d-none" required>
+                    </div>
+
+                    <!-- Selected File Info -->
+                    <div id="fileInfo" class="alert alert-info d-none">
+                        <i class="bi bi-file-earmark-check"></i>
+                        <span id="fileName"></span>
+                        <span class="text-muted ms-2" id="fileSize"></span>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div id="uploadError" class="alert alert-danger d-none"></div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <i class="bi bi-arrow-up-circle"></i> 上传并分析
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Existing Data Alert -->
+        {% if has_data %}
+        <div class="alert alert-success mt-4 d-flex align-items-center" role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+            <div>
+                您已有数据集，可以继续分析或上传新文件。
+            </div>
+        </div>
+
+        <!-- Quick Access Cards -->
+        <div class="row mt-3 g-3">
+            <div class="col-md-4">
+                <a href="{{ url_for('main.preview') }}" class="text-decoration-none">
+                    <div class="card border-primary h-100 hover-card">
+                        <div class="card-body text-center">
+                            <i class="bi bi-table display-4 text-primary"></i>
+                            <h5 class="card-title mt-2">数据预览</h5>
+                            <p class="card-text small text-muted">查看数据概览和统计信息</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('cleaning.index') }}" class="text-decoration-none">
+                    <div class="card border-success h-100 hover-card">
+                        <div class="card-body text-center">
+                            <i class="bi bi-broom display-4 text-success"></i>
+                            <h5 class="card-title mt-2">数据清洗</h5>
+                            <p class="card-text small text-muted">处理缺失值和异常值</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('visualize.index') }}" class="text-decoration-none">
+                    <div class="card border-info h-100 hover-card">
+                        <div class="card-body text-center">
+                            <i class="bi bi-bar-chart display-4 text-info"></i>
+                            <h5 class="card-title mt-2">可视化</h5>
+                            <p class="card-text small text-muted">生成交互式图表</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Feature Grid -->
+        <div class="row mt-5 g-4">
+            <div class="col-md-3 text-center">
+                <div class="p-3">
+                    <i class="bi bi-cloud-upload fs-1 text-primary"></i>
+                    <h6 class="mt-2">数据上传</h6>
+                    <p class="small text-muted">支持 CSV/Excel<br>自动编码检测</p>
+                </div>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="p-3">
+                    <i class="bi bi-funnel fs-1 text-success"></i>
+                    <h6 class="mt-2">数据清洗</h6>
+                    <p class="small text-muted">缺失值处理<br>异常值检测</p>
+                </div>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="p-3">
+                    <i class="bi bi-pie-chart fs-1 text-info"></i>
+                    <h6 class="mt-2">可视化</h6>
+                    <p class="small text-muted">6种交互图表<br>自定义参数</p>
+                </div>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="p-3">
+                    <i class="bi bi-cpu fs-1 text-warning"></i>
+                    <h6 class="mt-2">机器学习</h6>
+                    <p class="small text-muted">K-Means聚类<br>线性回归</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Drag & Drop functionality
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileInfo = document.getElementById('fileInfo');
+const fileName = document.getElementById('fileName');
+const fileSize = document.getElementById('fileSize');
+const uploadError = document.getElementById('uploadError');
+const submitBtn = document.getElementById('submitBtn');
+
+dropZone.addEventListener('click', () => fileInput.click());
+
+dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('border-primary', 'bg-light');
+});
+
+dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('border-primary', 'bg-light');
+});
+
+dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('border-primary', 'bg-light');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        updateFileInfo(files[0]);
+    }
+});
+
+fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+        updateFileInfo(fileInput.files[0]);
+    }
+});
+
+function updateFileInfo(file) {
+    uploadError.classList.add('d-none');
+
+    // Validate extension
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!['csv', 'xlsx', 'xls'].includes(ext)) {
+        uploadError.textContent = '不支持的文件格式，请选择 CSV 或 Excel 文件';
+        uploadError.classList.remove('d-none');
+        fileInfo.classList.add('d-none');
+        submitBtn.disabled = true;
+        return;
+    }
+
+    // Validate size
+    if (file.size > 10 * 1024 * 1024) {
+        uploadError.textContent = '文件大小超过限制（最大10MB）';
+        uploadError.classList.remove('d-none');
+        fileInfo.classList.add('d-none');
+        submitBtn.disabled = true;
+        return;
+    }
+
+    fileName.textContent = file.name;
+    fileSize.textContent = formatFileSize(file.size);
+    fileInfo.classList.remove('d-none');
+    submitBtn.disabled = false;
+}
+
+function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+// Disable button on submit to prevent double-click
+document.getElementById('uploadForm').addEventListener('submit', () => {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> 上传中...';
+});
+</script>
+{% endblock %}
